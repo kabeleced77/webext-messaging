@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "build": "rm -rf dist && tsc",
-    "test": "jest",
+    "test": "npm run build && jest",
     "pack": "npm run build && npm pack",
     "e2e-update": "npx cypress install",
     "e2e": "npx cypress open"
@@ -36,5 +36,14 @@
   },
   "dependencies": {
     "webextension-polyfill": "^0.8.0"
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kabeleced77/webext-messaging.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kabeleced77/webext-messaging/issues"
+  },
+  "homepage": "https://github.com/kabeleced77/webext-messaging#readme"
 }

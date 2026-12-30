@@ -1,3 +1,5 @@
+[![CI](https://github.com/kabeleced77/webext-messaging/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/kabeleced77/webext-messaging/actions/workflows/ci.yml)
+
 # webext-messaging
 
 This package provides interfaces and implementations exchanging messages between the content and the background script of a WebExtension.
