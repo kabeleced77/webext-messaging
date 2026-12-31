@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write # push the version tag
+  id-token: write # npm trusted publishing
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0 # e2e tests do not run here
+      # runs build and tests
+      - run: npm test
+      - name: Compare with the published package
+        id: check
+        run: bash scripts/package-changed.sh >> "$GITHUB_OUTPUT"
+      - name: Publish and tag
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          published=$(npm view "$(node -p "require('./package.json').name")" version)
+          version=$(node scripts/next-version.js "$published")
+          npm version "$version" --no-git-tag-version --ignore-scripts --allow-same-version
+          npm publish --access public
+          git tag "v$version"
+          git push origin "v$version"
