@@ -24,7 +24,7 @@
     "@types/chrome": "^0.0.243",
     "@types/jest": "^27.4.1",
     "@types/webextension-polyfill": "^0.8.0",
-    "cypress": "^9.5.2",
+    "cypress": "^16.7.0",
     "cypress-browser-extension-plugin": "^0.1.0",
     "jest": "^27.5.1",
     "mockzilla": "^0.12.0",
