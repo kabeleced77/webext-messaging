@@ -14,6 +14,11 @@ import { MessagingMessageNameThrow } from './MessagingMessageNameThrow'
 import { MessagingMessageNameWait } from './MessagingMessageNameWait'
 import { IMessagingMessageContentWait } from './IMessagingMessageContentWait'
 import { MessagingMessageContentWait } from './MessagingMessageContentWait'
+
+function assert(condition: boolean, message: string): void {
+  if (!condition) throw new Error(message)
+}
+
 ;(async () => {
   try {
     console.log('Test-Extension: content script started')
@@ -37,12 +42,14 @@ import { MessagingMessageContentWait } from './MessagingMessageContentWait'
     console.log(`send message: '${JSON.stringify(sendMsgDoSomething)}'`)
     const replyDoSomething = await send(sendMsgDoSomething)
     console.log(`received message: '${JSON.stringify(replyDoSomething)}'`)
+    assert(replyDoSomething === null, 'unexpected reply to doSomething')
 
     /** Send message to background script: callback will throw exception */
     const sendMsgThrowException = new MessagingMessage(new MessagingMessageNameThrow())
     console.log(`send message: '${JSON.stringify(sendMsgThrowException)}'`)
     const replyThrowException = await send(sendMsgThrowException)
     console.log(`received message: '${JSON.stringify(replyThrowException)}'`)
+    assert(replyThrowException === null, 'unexpected reply to throwException')
 
     /***/
     /** Actual test functions called above */
@@ -58,7 +65,7 @@ import { MessagingMessageContentWait } from './MessagingMessageContentWait'
       const result = <IMessagingMessageWithContent<number>>await send(msg)
       console.log(`received message: '${JSON.stringify(result)}'`)
 
-      console.assert(
+      assert(
         result?.content === expectedResult,
         `Received message does not contain expected result: message: '${JSON.stringify(result)}'`,
       )
@@ -71,16 +78,9 @@ import { MessagingMessageContentWait } from './MessagingMessageContentWait'
       const recMsgTmeNow = <IMessagingMessageWithContent<string>>await send(sendMsgTimeNow)
       console.log(`received message: '${JSON.stringify(recMsgTmeNow)}'`)
       const recDateTime = new Date(recMsgTmeNow?.content)
-      const now = new Date()
-      console.assert(
-        recDateTime.getFullYear() === now.getFullYear(),
-        recDateTime.getMonth() === now.getMonth(),
-        recDateTime.getDay() === now.getDay(),
-        recDateTime.getHours() === now.getHours(),
-        recDateTime.getMinutes() === now.getMinutes(),
-        `Received message does not contain expected time 'now': message: '${JSON.stringify(
-          recMsgTmeNow,
-        )}'`,
+      assert(
+        Math.abs(Date.now() - recDateTime.getTime()) < 5000,
+        `Received message does not contain expected time 'now': message: '${JSON.stringify(recMsgTmeNow)}'`,
       )
     }
 
@@ -95,7 +95,7 @@ import { MessagingMessageContentWait } from './MessagingMessageContentWait'
       const reply = await send(msg)
       console.log(`received message: '${JSON.stringify(reply)}'`)
 
-      console.assert(
+      assert(
         reply === null,
         `Received message is not null: message: '${JSON.stringify(reply)}'`,
       )
@@ -106,12 +106,12 @@ import { MessagingMessageContentWait } from './MessagingMessageContentWait'
         new MessagingMessageNameClearLocalStorage(),
       )
       const value = 123
-      browser.storage.local.set({ 'test-item': value })
+      await browser.storage.local.set({ 'test-item': value })
       const valueInStorageBeforeClearing = <number>(
         (await browser.storage.local.get('test-item'))['test-item']
       )
       console.log(`test value in localStorage: '${valueInStorageBeforeClearing}'`)
-      console.assert(
+      assert(
         valueInStorageBeforeClearing === value,
         `value in storage not set: expected value in localStorage: '${value}'`,
       )
@@ -123,12 +123,14 @@ import { MessagingMessageContentWait } from './MessagingMessageContentWait'
         (await browser.storage.local.get('test-item'))['test-item']
       )
       console.log(`test value in localStorage: '${valueInStorageAfterClearing}'`)
-      console.assert(
+      assert(
         valueInStorageAfterClearing === undefined,
         `value in storage was not cleared: value in localStorage: '${valueInStorageAfterClearing}'`,
       )
     }
+    document.documentElement.dataset.e2e = 'passed'
   } catch (error) {
+    document.documentElement.dataset.e2e = `failed: ${error}`
     console.error(`Content script error: ${error} ${error.stack}`)
   }
 })()

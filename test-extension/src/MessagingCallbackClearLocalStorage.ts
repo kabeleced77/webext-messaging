@@ -15,6 +15,6 @@ export class MessagingCallbackClearLocalStorage
     console.log(
       `Callback ${this.messageName().name} received message: ${JSON.stringify(messageReceived)}`,
     )
-    browser.storage.local.clear()
+    await browser.storage.local.clear()
   }
 }

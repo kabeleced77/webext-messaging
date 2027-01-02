@@ -129,6 +129,8 @@ This implementation can be used in background as well as content scripts of a We
 
 Once the method `handle()` is called a listener is setup waiting to receive one-off messages.
 
+If there is no reply, the sender receives `null` in all browsers.
+
 # Example
 
 Following example uses the interfaces and implementations of this package described above.

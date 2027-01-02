@@ -1,11 +1,14 @@
 {
-  "manifest_version": 2,
+  "manifest_version": 3,
   "version": "1.0.0",
   "name": "Test-Extension",
   "description": "Test-Extension is only used for end-2-end tests",
   "short_name": "Test-Ext",
-  "permissions": ["https://*/*", "http://*/*", "contextMenus", "storage"],
+  "permissions": ["storage"],
+  "host_permissions": ["https://*/*", "http://*/*"],
+  "browser_specific_settings": { "gecko": { "id": "test-ext@kabeleced" } },
   "background": {
+    "service_worker": "dist/backgroundscript.js",
     "scripts": ["dist/backgroundscript.js"]
   },
   "content_scripts": [
