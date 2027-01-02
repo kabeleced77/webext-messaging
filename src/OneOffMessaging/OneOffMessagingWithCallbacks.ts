@@ -38,7 +38,7 @@ export class OneOffMessagingWithCallbacks implements IMessaging<void> {
       (
         message: IMessagingMessage,
         sender: browser.Runtime.MessageSender,
-      ): Promise<void | IMessagingMessage> => {
+      ): Promise<IMessagingMessage | null> => {
         if (message === undefined) throw new Error('message undefined.')
         if (message.name === undefined) throw new Error("message does not have property 'name'.")
         if (message.name.name === undefined)
@@ -56,7 +56,7 @@ export class OneOffMessagingWithCallbacks implements IMessaging<void> {
             console.warn(`Received message was not handled: ${JSON.stringify(message)}`)
             resolve()
           })
-        )
+        ).then((reply) => reply ?? null)
       },
     )
   }

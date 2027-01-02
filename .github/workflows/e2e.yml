@@ -1,0 +1,30 @@
+name: E2E
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run pack
+      - run: npm ci
+        working-directory: test-extension
+      - run: npm run addon
+        working-directory: test-extension
+      - run: npx puppeteer browsers install chrome
+      - run: npx puppeteer browsers install firefox
+      # lets Chrome's sandbox start on Ubuntu runners
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: node --test e2e/messaging.test.mjs
