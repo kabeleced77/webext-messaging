@@ -19,7 +19,7 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run pack
-      - run: npm install --no-package-lock
+      - run: npm ci
         working-directory: test-extension
       - run: npm run addon
         working-directory: test-extension
